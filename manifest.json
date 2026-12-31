@@ -1,0 +1,12 @@
+{
+  "background_color": "#000000",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "BOTÃO VERMELHO: OVERDRIVE",
+  "orientation": "any",
+  "scope": "./",
+  "short_name": "Botão_Vemelho",
+  "start_url": "./",
+  "theme_color": "#ff0000",
+  "description": "Clicker arcade de botão vermelho"
+}
