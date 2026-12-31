@@ -5,8 +5,15 @@
   "name": "BOTÃO VERMELHO: OVERDRIVE",
   "orientation": "any",
   "scope": "./",
-  "short_name": "Botão_Vemelho",
+  "short_name": "Botão_Vermelho",
   "start_url": "./",
   "theme_color": "#ff0000",
-  "description": "Clicker arcade de botão vermelho"
+  "description": "Clicker arcade de botão vermelho",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
