@@ -11,9 +11,9 @@
   "description": "Clicker arcade de botão vermelho",
   "icons": [
     {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./icon-512.png.jpg",
+      "sizes": "964x964",
+      "type": "image/jpeg"
     }
   ]
 }
