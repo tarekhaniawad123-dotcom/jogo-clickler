@@ -1,0 +1,2554 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BOTÃO VERMELHO: OVERDRIVE</title>
+  <style>
+    :root {
+      --bg-dark: #121418;
+      --bg-panel: #191c22;
+      --bg-card: #21252d;
+      --border-metal: #323846;
+      --accent-yellow: #ffb703;
+      --accent-cyan: #00f5d4;
+      --accent-red: #ff2a4b;
+      --accent-red-dark: #9e0b22;
+      --accent-purple: #b5179e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #090a0d;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Container 9:16 Mobile Frame on Desktop, Fullscreen on Mobile */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 460px;
+      max-height: 920px;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 42, 75, 0.08), transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 2px solid var(--border-metal);
+      border-right: 2px solid var(--border-metal);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+    }
+
+    @media (min-width: 500px) and (min-height: 750px) {
+      #app-shell {
+        height: 96vh;
+        border-radius: 24px;
+        border: 3px solid var(--border-metal);
+      }
+    }
+
+    /* Corner Rivets */
+    .rivet {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #64748b, #1e293b);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.3), 0 1px 2px #000;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .rivet.tl { top: 6px; left: 6px; }
+    .rivet.tr { top: 6px; right: 6px; }
+    .rivet.bl { bottom: 6px; left: 6px; }
+    .rivet.br { bottom: 6px; right: 6px; }
+
+    /* Top Header */
+    header {
+      background: linear-gradient(180deg, #1e222a 0%, #161920 100%);
+      border-bottom: 2px solid var(--border-metal);
+      padding: 10px 14px 8px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: 0.8px;
+      color: var(--accent-yellow);
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      box-shadow: 0 0 8px var(--accent-red);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-metal);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.danger { color: #ff6b81; border-color: rgba(255, 42, 75, 0.4); }
+    .icon-btn.danger.confirm {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: #fff;
+    }
+
+    .currency-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 0.8fr;
+      gap: 6px;
+      background: #101216;
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+    }
+    .stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-val.cyan { color: var(--accent-cyan); }
+    .stat-val.yellow { color: var(--accent-yellow); }
+
+    /* Main Viewport */
+    main {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tab-view {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .tab-view.active {
+      display: flex;
+    }
+
+    /* TAB 1: BUTTON ARENA */
+    #view-button {
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+    }
+
+    .arena-hud-top {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .metrics-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pill-badge {
+      flex: 1;
+      background: rgba(25, 28, 34, 0.9);
+      border: 1px solid var(--border-metal);
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .pill-badge span:first-child { color: var(--text-muted); font-weight: 600; }
+    .pill-badge span:last-child { font-family: var(--font-mono); font-weight: 800; color: var(--text-main); }
+
+    /* Overdrive Gauge */
+    .overdrive-panel {
+      background: rgba(22, 25, 32, 0.92);
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .od-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    #od-status-text {
+      color: var(--accent-yellow);
+      letter-spacing: 0.5px;
+    }
+    #od-mult-badge {
+      background: #2b303c;
+      color: #fff;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+    }
+    .od-track {
+      width: 100%;
+      height: 10px;
+      background: #0c0e12;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid #2b303c;
+      position: relative;
+    }
+    #od-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #ffb703, #ff5400, #ff0055);
+      border-radius: 99px;
+      transition: width 0.06s linear;
+    }
+
+    /* Interactive Canvas */
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    /* Bottom Arena Controls & Prestige Progress */
+    .arena-hud-bottom {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .active-buffs {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      min-height: 24px;
+    }
+
+    .buff-chip {
+      background: rgba(0, 245, 212, 0.15);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 99px;
+      animation: pulseDot 0.8s infinite;
+    }
+
+    .auto-toggle-btn {
+      align-self: center;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: none;
+    }
+    .auto-toggle-btn.on {
+      background: var(--accent-cyan);
+      color: #090a0d;
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.5);
+    }
+
+    .prestige-mini-bar {
+      background: rgba(25, 28, 34, 0.92);
+      border: 1px solid var(--border-metal);
+      border-radius: 10px;
+      padding: 6px 10px;
+    }
+    .prestige-mini-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .prestige-track {
+      width: 100%;
+      height: 6px;
+      background: #0c0e12;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    #prestige-progress-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #b5179e, #00f5d4);
+      transition: width 0.2s ease;
+    }
+
+    /* TAB 2: UPGRADES */
+    .panel-header {
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-metal);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--accent-yellow);
+    }
+
+    .buy-mode-group {
+      display: flex;
+      background: #101216;
+      border-radius: 6px;
+      padding: 2px;
+      border: 1px solid var(--border-metal);
+    }
+    .buy-mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .buy-mode-btn.active {
+      background: var(--accent-yellow);
+      color: #111;
+    }
+
+    .scroll-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scroll-list::-webkit-scrollbar { width: 5px; }
+    .scroll-list::-webkit-scrollbar-thumb { background: #323846; border-radius: 4px; }
+
+    .upgrade-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-metal);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+    .upgrade-card.affordable {
+      border-color: rgba(0, 245, 212, 0.5);
+    }
+
+    .upg-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #15181e;
+      border: 1px solid var(--border-metal);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
+    }
+
+    .upg-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .upg-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .upg-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .upg-lvl {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      background: #121418;
+      color: var(--accent-yellow);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #2e3440;
+    }
+    .upg-desc {
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .upg-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .upg-buy-btn {
+      background: #161920;
+      border: 1px solid var(--border-metal);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px 10px;
+      min-width: 84px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.08s, background 0.15s;
+    }
+    .upg-buy-btn.can-buy {
+      background: linear-gradient(180deg, #00f5d4 0%, #00bbf9 100%);
+      border-color: #aefcf1;
+      color: #071013;
+      box-shadow: 0 3px 10px rgba(0, 245, 212, 0.25);
+    }
+    .upg-buy-btn.can-buy:active { transform: scale(0.94); }
+    .upg-buy-qty {
+      display: block;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    .upg-buy-cost {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    /* TAB 3 & 4: VISUAL 2D SKILL TREES */
+    .tree-container {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tree-viewport {
+      position: relative;
+      flex: 1;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(0, 245, 212, 0.05), transparent 70%),
+        #101216;
+      overflow: hidden;
+    }
+
+    .tree-svg-lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .skill-node {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      border-radius: 14px;
+      background: #1a1d24;
+      border: 2px solid #384152;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 4;
+      transition: transform 0.12s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .skill-node:active { transform: translate(-50%, -50%) scale(0.92); }
+    .skill-node .node-icon { font-size: 20px; line-height: 1; }
+    .skill-node .node-tag {
+      font-size: 8px;
+      font-weight: 800;
+      margin-top: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Node States */
+    .skill-node.locked {
+      opacity: 0.45;
+      filter: grayscale(0.8);
+    }
+    .skill-node.available {
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 12px rgba(255, 183, 3, 0.35);
+    }
+    .skill-node.affordable {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(0, 245, 212, 0.55);
+      animation: nodePulse 1.6s infinite;
+    }
+    .skill-node.purchased {
+      background: linear-gradient(145deg, #1b3b36, #132624);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.35);
+    }
+    .skill-node.purchased .node-tag { color: var(--accent-cyan); }
+
+    .skill-node.prestige-node.available { border-color: #e0aaff; }
+    .skill-node.prestige-node.affordable {
+      border-color: #ff70a6;
+      box-shadow: 0 0 16px rgba(255, 112, 166, 0.65);
+    }
+    .skill-node.prestige-node.purchased {
+      background: linear-gradient(145deg, #3c1642, #240e29);
+      border-color: #ff70a6;
+    }
+    .skill-node.prestige-node.purchased .node-tag { color: #ff70a6; }
+
+    .skill-node.selected {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+      z-index: 6;
+    }
+
+    @keyframes nodePulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+
+    /* Skill Inspector Bottom Drawer */
+    .skill-inspector {
+      background: var(--bg-panel);
+      border-top: 2px solid var(--border-metal);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 82px;
+      flex-shrink: 0;
+    }
+    .inspector-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .inspector-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .inspector-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+    .inspector-btn {
+      background: #252a34;
+      border: 1px solid var(--border-metal);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 900;
+      padding: 9px 12px;
+      border-radius: 10px;
+      min-width: 96px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .inspector-btn.ready {
+      background: linear-gradient(180deg, var(--accent-yellow), #fb8500);
+      color: #111;
+      border-color: #ffe169;
+    }
+    .inspector-btn.ready.purple {
+      background: linear-gradient(180deg, #ff70a6, #b5179e);
+      color: #fff;
+      border-color: #ffc2d1;
+    }
+    .inspector-btn.done {
+      background: rgba(0, 245, 212, 0.15);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Prestige Banner inside Tab 4 */
+    .prestige-hero {
+      background: linear-gradient(135deg, #24102f 0%, #161922 100%);
+      border-bottom: 2px solid #5a189a;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .prestige-info h3 {
+      font-size: 13px;
+      font-weight: 900;
+      color: #ff70a6;
+      text-transform: uppercase;
+    }
+    .prestige-info p {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .rebirth-btn {
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #71717a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 9px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      min-width: 112px;
+      flex-shrink: 0;
+    }
+    .rebirth-btn.unlocked {
+      background: linear-gradient(180deg, #ff0a54 0%, #9d0208 100%);
+      border-color: #ff85a1;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 10, 84, 0.55);
+      animation: nodePulse 1.5s infinite;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #14171d;
+      border-top: 2px solid var(--border-metal);
+      padding: 6px 6px 8px;
+      gap: 5px;
+      z-index: 25;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      position: relative;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 6px 2px;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-btn.active {
+      background: #212631;
+      border-color: var(--border-metal);
+      color: var(--accent-yellow);
+    }
+    .nav-btn .nav-icon { font-size: 17px; }
+    .nav-btn .nav-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      display: none;
+    }
+    .nav-badge.show { display: block; }
+    .nav-badge.pink {
+      background: #ff477e;
+      box-shadow: 0 0 8px #ff477e;
+    }
+
+    /* Modals & Overlays */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 10, 13, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-overlay.show { display: flex; }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--accent-cyan);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8);
+    }
+    .modal-card h2 {
+      font-size: 18px;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .modal-card p {
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .modal-highlight {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--accent-yellow);
+      background: #101216;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-metal);
+      margin-bottom: 16px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 900;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .modal-btn.primary {
+      background: var(--accent-cyan);
+      color: #090a0d;
+    }
+    .modal-btn.secondary {
+      background: #2b303c;
+      color: #fff;
+    }
+
+    /* Cinematic Rebirth Flash */
+    #rebirth-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      transition: opacity 0.45s ease-out;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: absolute;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(16, 18, 22, 0.95);
+      border: 1px solid var(--accent-yellow);
+      color: var(--accent-yellow);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 99px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      white-space: nowrap;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Industrial Corner Rivets -->
+    <div class="rivet tl"></div>
+    <div class="rivet tr"></div>
+    <div class="rivet bl"></div>
+    <div class="rivet br"></div>
+
+    <!-- Top Header -->
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>BOTÃO VERMELHO: OVERDRIVE</span>
+        </div>
+        <div class="header-controls">
+          <button id="btn-sound" class="icon-btn" title="Alternar Áudio">🔊 SOM</button>
+          <button id="btn-reset" class="icon-btn danger" title="Apagar Progresso">RESET</button>
+        </div>
+      </div>
+
+      <div class="currency-bar">
+        <div class="stat-box">
+          <span class="stat-label">⚡ Pulsos</span>
+          <span id="hdr-pulses" class="stat-val">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">⚙️ Produção</span>
+          <span id="hdr-pps" class="stat-val cyan">0/s</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">⚛️ Núcleos</span>
+          <span id="hdr-cores" class="stat-val yellow">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="toast">Progresso salvo!</div>
+
+    <!-- Main Views -->
+    <main>
+      <!-- TAB 1: MAIN BUTTON ARENA -->
+      <section id="view-button" class="tab-view active">
+        <div class="arena-hud-top">
+          <div class="metrics-row">
+            <div class="pill-badge">
+              <span>Por Clique:</span>
+              <span id="hud-click-power">+1</span>
+            </div>
+            <div class="pill-badge">
+              <span>Bônus Núcleos:</span>
+              <span id="hud-core-bonus">+0%</span>
+            </div>
+          </div>
+
+          <div class="overdrive-panel">
+            <div class="od-header">
+              <span id="od-status-text">SISTEMA ESTÁVEL</span>
+              <span id="od-mult-badge">1.0x</span>
+            </div>
+            <div class="od-track">
+              <div id="od-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 60FPS Interactive Canvas for Big Red Button, Particles, Shockwaves & Sparks -->
+        <canvas id="game-canvas"></canvas>
+
+        <div class="arena-hud-bottom">
+          <div class="active-buffs" id="active-buffs"></div>
+          <button id="btn-auto-toggle" class="auto-toggle-btn">🤖 AUTO-CLIQUE: OFF</button>
+
+          <div class="prestige-mini-bar">
+            <div class="prestige-mini-top">
+              <span>META DE RENASCIMENTO (50.0K⚡)</span>
+              <span id="prestige-mini-status">0%</span>
+            </div>
+            <div class="prestige-track">
+              <div id="prestige-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: UPGRADES -->
+      <section id="view-upgrades" class="tab-view">
+        <div class="panel-header">
+          <span class="panel-title">⚙️ Melhorias & Geradores</span>
+          <div class="buy-mode-group">
+            <button class="buy-mode-btn active" data-mode="1">x1</button>
+            <button class="buy-mode-btn" data-mode="10">x10</button>
+            <button class="buy-mode-btn" data-mode="max">MAX</button>
+          </div>
+        </div>
+        <div id="upgrades-list" class="scroll-list"></div>
+      </section>
+
+      <!-- TAB 3: SKILL TREE 1 (PRE-REBIRTH) -->
+      <section id="view-tree1" class="tab-view">
+        <div class="panel-header">
+          <span class="panel-title">🌳 Árvore I: Engenharia</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:700;">Custo: ⚡ Pulsos</span>
+        </div>
+        <div class="tree-container">
+          <div id="tree1-viewport" class="tree-viewport">
+            <svg id="tree1-lines" class="tree-svg-lines"></svg>
+          </div>
+          <div class="skill-inspector">
+            <div class="inspector-text">
+              <div id="t1-ins-title" class="inspector-title">Selecione um nó</div>
+              <div id="t1-ins-desc" class="inspector-desc">Toque nos módulos acima para inspecionar e melhorar.</div>
+            </div>
+            <button id="t1-ins-btn" class="inspector-btn" disabled>---</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: REBIRTH & SKILL TREE 2 -->
+      <section id="view-tree2" class="tab-view">
+        <div class="prestige-hero">
+          <div class="prestige-info">
+            <h3>⚛️ Renascimento Atômico</h3>
+            <p id="rebirth-preview-text">Acumule 50.0K⚡ na run para renascer.</p>
+          </div>
+          <button id="btn-rebirth" class="rebirth-btn">BLOQUEADO</button>
+        </div>
+
+        <div class="panel-header" style="padding: 7px 14px;">
+          <span class="panel-title" style="color:#ff70a6;">🌌 Árvore II: Ascensão</span>
+          <span style="font-size:11px; color:#ff70a6; font-weight:800;">Permanente (⚛️)</span>
+        </div>
+
+        <div class="tree-container">
+          <div id="tree2-viewport" class="tree-viewport">
+            <svg id="tree2-lines" class="tree-svg-lines"></svg>
+          </div>
+          <div class="skill-inspector">
+            <div class="inspector-text">
+              <div id="t2-ins-title" class="inspector-title">Selecione um nó</div>
+              <div id="t2-ins-desc" class="inspector-desc">Núcleos Atômicos dão +15% global cada e desbloqueiam mutações permanentes.</div>
+            </div>
+            <button id="t2-ins-btn" class="inspector-btn" disabled>---</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="view-button">
+        <span class="nav-icon">🔴</span>
+        <span class="nav-label">BOTÃO</span>
+      </button>
+      <button class="nav-btn" data-tab="view-upgrades">
+        <span id="badge-upgrades" class="nav-badge"></span>
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">UPGRADES</span>
+      </button>
+      <button class="nav-btn" data-tab="view-tree1">
+        <span id="badge-tree1" class="nav-badge"></span>
+        <span class="nav-icon">🌳</span>
+        <span class="nav-label">ÁRVORE I</span>
+      </button>
+      <button class="nav-btn" data-tab="view-tree2">
+        <span id="badge-tree2" class="nav-badge pink"></span>
+        <span class="nav-icon">⚛️</span>
+        <span class="nav-label">RENASCER</span>
+      </button>
+    </nav>
+
+    <!-- Offline Earnings Modal -->
+    <div id="offline-modal" class="modal-overlay">
+      <div class="modal-card">
+        <h2>⚡ Ressonância Offline</h2>
+        <p id="offline-time-text">Seus geradores continuaram operando enquanto você esteve fora.</p>
+        <div id="offline-gain-val" class="modal-highlight">+0 ⚡</div>
+        <div class="modal-actions">
+          <button id="btn-claim-offline" class="modal-btn primary">COLETAR PULSOS</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rebirth Confirmation Modal -->
+    <div id="rebirth-modal" class="modal-overlay">
+      <div class="modal-card" style="border-color: #ff477e;">
+        <h2 style="color: #ff477e;">⚛️ Confirmar Renascimento</h2>
+        <p>Você resetará seus <b>Pulsos</b>, <b>Upgrades</b> e <b>Árvore I</b> para condensar energia pura.</p>
+        <div id="rebirth-modal-gain" class="modal-highlight">+1 ⚛️ Núcleo</div>
+        <div class="modal-actions">
+          <button id="btn-cancel-rebirth" class="modal-btn secondary">CANCELAR</button>
+          <button id="btn-confirm-rebirth" class="modal-btn primary" style="background:#ff0a54; color:#fff;">RENASCER!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rebirth-flash"></div>
+  </div>
+
+  <script>
+    /**
+     * BOTÃO VERMELHO: OVERDRIVE
+     * Complete 2D Mobile Clicker Engine (Canvas + Web Audio API + State Persistence)
+     */
+
+    // =========================================================================
+    // 1. PROCEDURAL WEB AUDIO SYNTHESIZER (Zero external audio files)
+    // =========================================================================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playClick(heatRatio = 0, isCrit = false) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        // Mechanical tactile thud + pitch escalation with Overdrive heat
+        const baseFreq = isCrit ? 320 : 140 + heatRatio * 240;
+        osc.type = isCrit ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.075);
+
+        gain.gain.setValueAtTime(isCrit ? 0.24 : 0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.085);
+      }
+
+      playBuy(pitchBoost = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420 + pitchBoost, now);
+        osc.frequency.setValueAtTime(630 + pitchBoost, now + 0.045);
+
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      playSpark() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.045);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.045);
+          osc.stop(now + idx * 0.045 + 0.19);
+        });
+      }
+
+      playRebirth() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(90, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.65);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.78);
+      }
+    }
+
+    const sfx = new SoundEngine();
+
+    // =========================================================================
+    // 2. GAME DATA DEFINITIONS (Upgrades & Dual Skill Trees)
+    // =========================================================================
+    const UPGRADES_DEF = [
+      { id: 'u1', name: 'Dedo Biônico', icon: '🦾', type: 'click', baseVal: 1, baseCost: 15, growth: 1.15 },
+      { id: 'u2', name: 'Mola de Titânio', icon: '🌀', type: 'pps', baseVal: 5, baseCost: 40, growth: 1.15 },
+      { id: 'u3', name: 'Micro-Gerador', icon: '🔋', type: 'pps', baseVal: 22, baseCost: 180, growth: 1.16 },
+      { id: 'u4', name: 'Martelo Pneumático', icon: '🔨', type: 'click', baseVal: 15, baseCost: 520, growth: 1.16 },
+      { id: 'u5', name: 'Bobina de Tesla', icon: '⚡', type: 'pps', baseVal: 95, baseCost: 1400, growth: 1.17 },
+      { id: 'u6', name: 'Braço Robótico', icon: '🤖', type: 'click', baseVal: 80, baseCost: 3800, growth: 1.17 },
+      { id: 'u7', name: 'Reator de Plasma', icon: '☢️', type: 'pps', baseVal: 420, baseCost: 10500, growth: 1.18 },
+      { id: 'u8', name: 'Prensa Hidráulica', icon: '🗜️', type: 'click', baseVal: 350, baseCost: 28000, growth: 1.18 },
+      { id: 'u9', name: 'Núcleo de Fusão', icon: '☀️', type: 'pps', baseVal: 1850, baseCost: 75000, growth: 1.19 },
+      { id: 'u10', name: 'Singularidade Vermelha', icon: '🕳️', type: 'pps', baseVal: 8500, baseCost: 220000, growth: 1.20 }
+    ];
+
+    // Skill Tree 1 (Pre-Rebirth, bought with Pulses, coordinates in % 0..100)
+    const TREE1_DEF = [
+      {
+        id: 't1_root', name: 'Ignição', icon: '🔥', tag: 'BASE',
+        desc: 'Dobra o poder base de todos os seus cliques manuais (2x Clique).',
+        cost: 75, req: [], x: 50, y: 16
+      },
+      // Left Branch: Click & Crit
+      {
+        id: 't1_crit1', name: 'Golpe Crítico', icon: '🎯', tag: 'CRIT',
+        desc: 'Concede 10% de chance de causar um Clique Crítico de 5x dano!',
+        cost: 450, req: ['t1_root'], x: 22, y: 38
+      },
+      {
+        id: 't1_crit2', name: 'Sobrecarga Tátil', icon: '💥', tag: 'CRIT+',
+        desc: 'Aumenta a chance crítica para 25% e o dano crítico para 8x!',
+        cost: 3200, req: ['t1_crit1'], x: 18, y: 62
+      },
+      {
+        id: 't1_fury', name: 'Fúria do Botão', icon: '💢', tag: 'SINERGIA',
+        desc: 'Adiciona +2% do seu PPS total diretamente a cada clique manual.',
+        cost: 16000, req: ['t1_crit2'], x: 22, y: 85
+      },
+      // Center Branch: Automation & Economy
+      {
+        id: 't1_eng', name: 'Engrenagens Otimizadas', icon: '⚙️', tag: '-12% CUSTO',
+        desc: 'Reduz o custo de todos os 10 upgrades em 12%.',
+        cost: 600, req: ['t1_root'], x: 50, y: 40
+      },
+      {
+        id: 't1_burst', name: 'Rajada Automática', icon: '⚡', tag: '3/SEG',
+        desc: 'Dispara 3 cliques automáticos por segundo no Botão Vermelho.',
+        cost: 4500, req: ['t1_eng'], x: 50, y: 64
+      },
+      {
+        id: 't1_ind', name: 'Sinergia Industrial', icon: '🏭', tag: '+PPS',
+        desc: '+1% de PPS total para cada 10 níveis de upgrades comprados.',
+        cost: 22000, req: ['t1_burst'], x: 50, y: 86
+      },
+      // Right Branch: Overdrive
+      {
+        id: 't1_heat', name: 'Calor Residual', icon: '🌡️', tag: 'COMBO',
+        desc: 'A barra de Overdrive esfria 40% mais devagar quando você para de clicar.',
+        cost: 800, req: ['t1_root'], x: 78, y: 38
+      },
+      {
+        id: 't1_odmax', name: 'Overdrive Extremo', icon: '🚀', tag: '8.0x MAX',
+        desc: 'Eleva o multiplicador máximo de Overdrive de 5.0x para 8.0x!',
+        cost: 12000, req: ['t1_heat'], x: 82, y: 66
+      }
+    ];
+
+    // Skill Tree 2 (Post-Rebirth Ascension, bought with Atomic Cores)
+    const TREE2_DEF = [
+      {
+        id: 't2_mem', name: 'Memória Muscular', icon: '💪', tag: 'INÍCIO',
+        desc: 'Começa toda run (e aplica agora) com +5 Dedos Biônicos e +3 Molas de Titânio grátis.',
+        cost: 1, req: [], x: 50, y: 15
+      },
+      {
+        id: 't2_echo', name: 'Eco Quântico', icon: '🌀', tag: 'META',
+        desc: 'Seu PPS passivo também é multiplicado pelo multiplicador atual de Overdrive!',
+        cost: 2, req: ['t2_mem'], x: 24, y: 36
+      },
+      {
+        id: 't2_spark', name: 'Fagulhas Magnéticas', icon: '✨', tag: 'EVENTOS',
+        desc: 'Fagulhas Instáveis aparecem 2x mais rápido e concedem o dobro de recompensa.',
+        cost: 2, req: ['t2_mem'], x: 76, y: 36
+      },
+      {
+        id: 't2_auto', name: 'Protocolo Autônomo', icon: '🤖', tag: 'AUTO',
+        desc: 'Desbloqueia o botão de Auto-Clique Contínuo (8 cliques/s) na tela principal.',
+        cost: 4, req: ['t2_echo'], x: 20, y: 60
+      },
+      {
+        id: 't2_heir', name: 'Herança Tecnológica', icon: '🧬', tag: 'MANTER',
+        desc: 'Mantém automaticamente os primeiros nós de cada ramo da Árvore I ao renascer.',
+        cost: 5, req: ['t2_echo', 't2_spark'], x: 50, y: 58
+      },
+      {
+        id: 't2_off', name: 'Ressonância Offline', icon: '📡', tag: '100% OFF',
+        desc: 'Aumenta os ganhos offline de 25% para 100% do seu PPS (até 8 horas).',
+        cost: 4, req: ['t2_spark'], x: 80, y: 60
+      },
+      {
+        id: 't2_sing', name: 'Singularidade Crítica', icon: '💫', tag: 'EXPLOSÃO',
+        desc: 'Cliques críticos também geram instantaneamente +2 segundos do seu PPS!',
+        cost: 8, req: ['t2_auto', 't2_heir'], x: 34, y: 83
+      },
+      {
+        id: 't2_god', name: 'Deus Ex Machina', icon: '👑', tag: '5x TUDO',
+        desc: 'Multiplica TODOS os ganhos finais (Cliques e PPS) por 5x permanentemente.',
+        cost: 15, req: ['t2_heir', 't2_off'], x: 66, y: 83
+      }
+    ];
+
+    // =========================================================================
+    // 3. GAME STATE & PERSISTENCE
+    // =========================================================================
+    const SAVE_KEY = 'red_button_overdrive_v1';
+    const PRESTIGE_THRESHOLD = 50000;
+
+    function createDefaultState() {
+      const upgrades = {};
+      UPGRADES_DEF.forEach(u => upgrades[u.id] = 0);
+      return {
+        pulses: 0,
+        runPulsesEarned: 0,
+        totalClicks: 0,
+        cores: 0,
+        rebirthCount: 0,
+        upgrades,
+        tree1: {},
+        tree2: {},
+        autoClickEnabled: false,
+        soundMuted: false,
+        lastSaved: Date.now()
+      };
+    }
+
+    let state = createDefaultState();
+    let buyMode = 1; // 1, 10, or 'max'
+    let selectedTree1Node = 't1_root';
+    let selectedTree2Node = 't2_mem';
+
+    // Ephemeral Combat / Juice State
+    let heat = 0; // 0 to 100
+    let frenzyTimer = 0; // seconds remaining of 3x click frenzy
+    let autoBurstAcc = 0;
+    let autoProtoAcc = 0;
+    let nextSparkTimer = 18; // first spark arrives quickly for fun!
+    let activeSpark = null;
+
+    // Visual Juice Entities
+    const particles = [];
+    const shockwaves = [];
+    const floatingTexts = [];
+    let btnScaleX = 1;
+    let btnScaleY = 1;
+    let btnPressDepth = 0;
+    let shakeIntensity = 0;
+    let pulseRingPhase = 0;
+
+    // =========================================================================
+    // 4. NUMBER FORMATTING & MATH HELPERS
+    // =========================================================================
+    const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc'];
+
+    function fmt(num) {
+      if (!isFinite(num) || num < 0) return '0';
+      if (num < 1000) return Math.floor(num).toString();
+      const tier = Math.min(Math.floor(Math.log10(num) / 3), SUFFIXES.length - 1);
+      const scale = Math.pow(10, tier * 3);
+      const scaled = num / scale;
+      return scaled.toFixed(scaled >= 100 ? 1 : 2) + SUFFIXES[tier];
+    }
+
+    function hasT1(id) { return !!state.tree1[id]; }
+    function hasT2(id) { return !!state.tree2[id]; }
+
+    function getOverdriveMultiplier() {
+      const maxMult = hasT1('t1_odmax') ? 8.0 : 5.0;
+      if (heat < 20) return 1.0;
+      if (heat < 45) return 1.5;
+      if (heat < 70) return 2.0;
+      if (heat < 90) return 3.0;
+      return maxMult;
+    }
+
+    function getCoreMultiplier() {
+      return 1 + state.cores * 0.15;
+    }
+
+    function getGlobalMultiplier() {
+      let mult = getCoreMultiplier();
+      if (hasT2('t2_god')) mult *= 5;
+      return mult;
+    }
+
+    function getTotalUpgradeLevels() {
+      let sum = 0;
+      for (const k in state.upgrades) sum += state.upgrades[k];
+      return sum;
+    }
+
+    function getRawPPS() {
+      let pps = 0;
+      for (const u of UPGRADES_DEF) {
+        if (u.type === 'pps') {
+          pps += state.upgrades[u.id] * u.baseVal;
+        }
+      }
+      if (hasT1('t1_ind')) {
+        const bonusPct = Math.floor(getTotalUpgradeLevels() / 10) * 0.01;
+        pps *= (1 + bonusPct);
+      }
+      pps *= getGlobalMultiplier();
+      if (hasT2('t2_echo')) {
+        pps *= getOverdriveMultiplier();
+      }
+      return pps;
+    }
+
+    function getClickPower() {
+      let power = 1;
+      for (const u of UPGRADES_DEF) {
+        if (u.type === 'click') {
+          power += state.upgrades[u.id] * u.baseVal;
+        }
+      }
+      if (hasT1('t1_root')) power *= 2;
+      if (hasT1('t1_fury')) {
+        power += getRawPPS() * 0.02;
+      }
+      power *= getGlobalMultiplier();
+      power *= getOverdriveMultiplier();
+      if (frenzyTimer > 0) power *= 3;
+      return Math.max(1, power);
+    }
+
+    function getDiscountMultiplier() {
+      return hasT1('t1_eng') ? 0.88 : 1.0;
+    }
+
+    function getUpgradeSingleCost(upg, level) {
+      return Math.floor(upg.baseCost * Math.pow(upg.growth, level) * getDiscountMultiplier());
+    }
+
+    function getUpgradeBulkInfo(upg) {
+      const currentLvl = state.upgrades[upg.id];
+      if (buyMode === 1) {
+        return { qty: 1, cost: getUpgradeSingleCost(upg, currentLvl) };
+      }
+      if (buyMode === 10) {
+        let cost = 0;
+        for (let i = 0; i < 10; i++) cost += getUpgradeSingleCost(upg, currentLvl + i);
+        return { qty: 10, cost };
+      }
+      // MAX mode
+      let qty = 0;
+      let cost = 0;
+      let budget = state.pulses;
+      while (qty < 500) {
+        const nextC = getUpgradeSingleCost(upg, currentLvl + qty);
+        if (cost + nextC <= budget) {
+          cost += nextC;
+          qty++;
+        } else {
+          break;
+        }
+      }
+      if (qty === 0) {
+        return { qty: 1, cost: getUpgradeSingleCost(upg, currentLvl) };
+      }
+      return { qty, cost };
+    }
+
+    function calculatePendingCores() {
+      if (state.runPulsesEarned < PRESTIGE_THRESHOLD) return 0;
+      // Smooth rewarding scaling: 50K -> 1 core, 200K -> 2 cores, 450K -> 3 cores...
+      return Math.floor(Math.sqrt(state.runPulsesEarned / PRESTIGE_THRESHOLD));
+    }
+
+    // =========================================================================
+    // 5. CORE GAME ACTIONS (Clicking, Buying, Skill Trees, Rebirth)
+    // =========================================================================
+    function addPulses(amount) {
+      state.pulses += amount;
+      state.runPulsesEarned += amount;
+    }
+
+    function performButtonClick(x, y, isManual = true) {
+      // Heat gain on manual click
+      if (isManual) {
+        heat = Math.min(100, heat + 7.5);
+        state.totalClicks++;
+      } else {
+        heat = Math.min(100, heat + 1.2);
+      }
+
+      // Critical hit roll
+      let critChance = 0;
+      let critMult = 1;
+      if (hasT1('t1_crit2')) {
+        critChance = 0.25;
+        critMult = 8;
+      } else if (hasT1('t1_crit1')) {
+        critChance = 0.10;
+        critMult = 5;
+      }
+
+      const isCrit = Math.random() < critChance;
+      let gained = getClickPower() * (isCrit ? critMult : 1);
+
+      if (isCrit && hasT2('t2_sing')) {
+        gained += getRawPPS() * 2;
+      }
+
+      addPulses(gained);
+
+      // Squash & Stretch + Screen Shake
+      btnScaleX = isCrit ? 1.18 : 1.11;
+      btnScaleY = isCrit ? 0.82 : 0.88;
+      btnPressDepth = isCrit ? 14 : 10;
+      shakeIntensity = Math.min(14, (heat / 100) * 6 + (isCrit ? 6 : 1.5));
+
+      // Audio
+      if (isManual || isCrit) {
+        sfx.playClick(heat / 100, isCrit);
+      }
+
+      // Shockwave Ring
+      shockwaves.push({
+        x: canvasCenter.x,
+        y: canvasCenter.y,
+        r: buttonRadius * 0.85,
+        maxR: buttonRadius * (isCrit ? 2.1 : 1.65),
+        alpha: isCrit ? 0.95 : 0.65,
+        color: isCrit ? '#ffb703' : (heat >= 70 ? '#00f5d4' : '#ff2a4b'),
+        lineWidth: isCrit ? 5 : 3
+      });
+
+      // Sparks / Particles
+      const count = isManual ? (isCrit ? 20 : 9) : 3;
+      const spawnX = x || canvasCenter.x + (Math.random() - 0.5) * 40;
+      const spawnY = y || canvasCenter.y + (Math.random() - 0.5) * 40;
+      spawnParticles(spawnX, spawnY, count, isCrit ? '#ffb703' : '#ff4d6d');
+
+      // Floating Number
+      floatingTexts.push({
+        x: spawnX + (Math.random() - 0.5) * 24,
+        y: spawnY - 15,
+        vy: isCrit ? -115 : -85,
+        text: (isCrit ? '💥 +' : '+') + fmt(gained),
+        color: isCrit ? '#ffb703' : (heat >= 90 ? '#00f5d4' : '#ffffff'),
+        scale: isCrit ? 1.35 : 1.0,
+        alpha: 1.0
+      });
+    }
+
+    function buyUpgrade(id) {
+      const upg = UPGRADES_DEF.find(u => u.id === id);
+      if (!upg) return;
+      const { qty, cost } = getUpgradeBulkInfo(upg);
+      if (state.pulses >= cost && qty > 0) {
+        state.pulses -= cost;
+        state.upgrades[id] += qty;
+        sfx.playBuy(UPGRADES_DEF.indexOf(upg) * 25);
+        renderUpgrades();
+        updateHUD();
+      }
+    }
+
+    function isNodeUnlocked(node, treeState) {
+      if (!node.req || node.req.length === 0) return true;
+      return node.req.every(r => !!treeState[r]);
+    }
+
+    function buyTree1Node(id) {
+      const node = TREE1_DEF.find(n => n.id === id);
+      if (!node || state.tree1[id]) return;
+      if (!isNodeUnlocked(node, state.tree1)) return;
+      if (state.pulses < node.cost) return;
+
+      state.pulses -= node.cost;
+      state.tree1[id] = true;
+      sfx.playBuy(180);
+      showToast(`Desbloqueado: ${node.name}!`);
+      renderTree1();
+      renderUpgrades();
+      updateHUD();
+    }
+
+    function buyTree2Node(id) {
+      const node = TREE2_DEF.find(n => n.id === id);
+      if (!node || state.tree2[id]) return;
+      if (!isNodeUnlocked(node, state.tree2)) return;
+      if (state.cores < node.cost) return;
+
+      state.cores -= node.cost;
+      state.tree2[id] = true;
+      sfx.playBuy(320);
+      applyAscensionImmediateEffects(id);
+      showToast(`Ascensão: ${node.name}!`);
+      renderTree2();
+      renderUpgrades();
+      updateHUD();
+    }
+
+    function applyAscensionImmediateEffects(id) {
+      if (id === 't2_mem') {
+        state.upgrades['u1'] = Math.max(state.upgrades['u1'], 5);
+        state.upgrades['u2'] = Math.max(state.upgrades['u2'], 3);
+      }
+      if (id === 't2_heir') {
+        state.tree1['t1_root'] = true;
+        state.tree1['t1_crit1'] = true;
+        state.tree1['t1_eng'] = true;
+        state.tree1['t1_heat'] = true;
+        renderTree1();
+      }
+    }
+
+    function executeRebirth() {
+      const gain = calculatePendingCores();
+      if (gain <= 0) return;
+
+      document.getElementById('rebirth-modal').classList.remove('show');
+
+      // Cinematic flash & sound
+      const flash = document.getElementById('rebirth-flash');
+      flash.style.opacity = '1';
+      sfx.playRebirth();
+      setTimeout(() => { flash.style.opacity = '0'; }, 80);
+
+      // Update permanent stats
+      state.cores += gain;
+      state.rebirthCount++;
+
+      // Reset run stats
+      state.pulses = 0;
+      state.runPulsesEarned = 0;
+      heat = 0;
+      frenzyTimer = 0;
+      activeSpark = null;
+
+      UPGRADES_DEF.forEach(u => state.upgrades[u.id] = 0);
+      state.tree1 = {};
+
+      // Re-apply permanent Tree 2 starting perks
+      if (hasT2('t2_mem')) {
+        state.upgrades['u1'] = 5;
+        state.upgrades['u2'] = 3;
+      }
+      if (hasT2('t2_heir')) {
+        state.tree1['t1_root'] = true;
+        state.tree1['t1_crit1'] = true;
+        state.tree1['t1_eng'] = true;
+        state.tree1['t1_heat'] = true;
+      }
+
+      saveGame(false);
+      renderUpgrades();
+      renderTree1();
+      renderTree2();
+      updateHUD();
+      showToast(`RENASCIMENTO! +${gain} ⚛️ Núcleo(s)!`);
+    }
+
+    // =========================================================================
+    // 6. SPORADIC BONUS EVENT ("FAGULHA INSTÁVEL")
+    // =========================================================================
+    function spawnBonusSpark() {
+      if (!canvasWidth || !canvasHeight) return;
+      const margin = 55;
+      activeSpark = {
+        x: margin + Math.random() * (canvasWidth - margin * 2),
+        y: margin + 40 + Math.random() * (canvasHeight - margin * 2 - 80),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 45),
+        vy: (Math.random() < 0.5 ? -1 : 1) * (55 + Math.random() * 45),
+        radius: 24,
+        life: 7.5,
+        maxLife: 7.5,
+        phase: 0
+      };
+    }
+
+    function collectBonusSpark() {
+      if (!activeSpark) return;
+      const sx = activeSpark.x;
+      const sy = activeSpark.y;
+      activeSpark = null;
+      sfx.playSpark();
+
+      const mult = hasT2('t2_spark') ? 2 : 1;
+      spawnParticles(sx, sy, 28, '#00f5d4');
+      shockwaves.push({
+        x: sx, y: sy, r: 10, maxR: 130, alpha: 1, color: '#00f5d4', lineWidth: 4
+      });
+
+      if (Math.random() < 0.55) {
+        // Instant Pulse Burst
+        const burst = Math.max(50, (getRawPPS() * 15 + getClickPower() * 25) * mult);
+        addPulses(burst);
+        floatingTexts.push({
+          x: sx, y: sy - 10, vy: -70,
+          text: `⚡ FAGULHA! +${fmt(burst)}`,
+          color: '#00f5d4', scale: 1.3, alpha: 1.2
+        });
+        showToast(`Fagulha Coletada: +${fmt(burst)} Pulsos!`);
+      } else {
+        // Click Frenzy Buff
+        frenzyTimer = 8 * mult;
+        floatingTexts.push({
+          x: sx, y: sy - 10, vy: -70,
+          text: `🔥 FRENESI 3x (${8 * mult}s)!`,
+          color: '#ffb703', scale: 1.3, alpha: 1.2
+        });
+        showToast(`FRENESI DE CLIQUE 3x ativado por ${8 * mult}s!`);
+      }
+      updateHUD();
+    }
+
+    // =========================================================================
+    // 7. CANVAS 2D RENDERING & 60 FPS ANIMATION LOOP
+    // =========================================================================
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let canvasCenter = { x: 200, y: 300 };
+    let buttonRadius = 92;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      canvasCenter = { x: canvasWidth / 2, y: canvasHeight * 0.50 };
+      buttonRadius = Math.min(canvasWidth * 0.27, canvasHeight * 0.21, 108);
+    }
+
+    function spawnParticles(x, y, count, color) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 80 + Math.random() * 240;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 60,
+          size: 2.5 + Math.random() * 4,
+          color,
+          alpha: 1,
+          decay: 1.4 + Math.random() * 0.8
+        });
+      }
+    }
+
+    function drawBigRedButton() {
+      const cx = canvasCenter.x;
+      const cy = canvasCenter.y;
+      const r = buttonRadius;
+      const heatRatio = heat / 100;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Ambient reactor aura
+      const auraGrad = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.65);
+      if (heatRatio >= 0.9) {
+        auraGrad.addColorStop(0, 'rgba(0, 245, 212, 0.38)');
+        auraGrad.addColorStop(1, 'rgba(0, 245, 212, 0)');
+      } else if (heatRatio >= 0.45) {
+        auraGrad.addColorStop(0, 'rgba(255, 140, 0, 0.32)');
+        auraGrad.addColorStop(1, 'rgba(255, 42, 75, 0)');
+      } else {
+        auraGrad.addColorStop(0, 'rgba(255, 42, 75, 0.20)');
+        auraGrad.addColorStop(1, 'rgba(255, 42, 75, 0)');
+      }
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.65, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating segmented industrial ring
+      ctx.save();
+      ctx.rotate(pulseRingPhase);
+      ctx.strokeStyle = heatRatio >= 0.7 ? 'rgba(0, 245, 212, 0.45)' : 'rgba(255, 183, 3, 0.3)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([16, 12]);
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Heavy Steel Base Bezel
+      const bezelGrad = ctx.createLinearGradient(-r, -r, r, r);
+      bezelGrad.addColorStop(0, '#475569');
+      bezelGrad.addColorStop(0.5, '#1e293b');
+      bezelGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bezelGrad;
+      ctx.beginPath();
+      ctx.arc(0, 4, r + 15, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#64748b';
+      ctx.stroke();
+
+      // 8 Bolts on Bezel
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        const bx = Math.cos(a) * (r + 8);
+        const by = Math.sin(a) * (r + 8) + 4;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(bx - 0.7, by - 0.7, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Dark Inner Well
+      ctx.fillStyle = '#090a0d';
+      ctx.beginPath();
+      ctx.arc(0, 4, r + 3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Apply Squash & Stretch to the Dome
+      ctx.scale(btnScaleX, btnScaleY);
+
+      // 3D Extruded Cylinder Skirt
+      const skirtOffset = Math.max(2, 12 - btnPressDepth);
+      let skirtColor = '#7f091b';
+      let topColor1 = '#ff5c77';
+      let topColor2 = '#d90429';
+
+      if (heatRatio >= 0.9) {
+        skirtColor = '#0077b6';
+        topColor1 = '#ffffff';
+        topColor2 = '#00f5d4';
+      } else if (heatRatio >= 0.65) {
+        skirtColor = '#9a3412';
+        topColor1 = '#ffd166';
+        topColor2 = '#f77f00';
+      }
+
+      ctx.fillStyle = skirtColor;
+      ctx.beginPath();
+      ctx.arc(0, skirtOffset, r * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Dome Surface
+      const domeY = -2 + btnPressDepth * 0.65;
+      const domeGrad = ctx.createRadialGradient(-r * 0.25, domeY - r * 0.3, r * 0.1, 0, domeY, r * 0.98);
+      domeGrad.addColorStop(0, topColor1);
+      domeGrad.addColorStop(0.75, topColor2);
+      domeGrad.addColorStop(1, skirtColor);
+
+      ctx.fillStyle = domeGrad;
+      ctx.beginPath();
+      ctx.arc(0, domeY, r * 0.95, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy Specular Highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.26, domeY - r * 0.34, r * 0.36, r * 0.18, -0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tactile Center Engraving
+      ctx.fillStyle = heatRatio >= 0.9 ? 'rgba(9, 10, 13, 0.75)' : 'rgba(255, 255, 255, 0.88)';
+      ctx.font = `900 ${Math.floor(r * 0.21)}px "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(heatRatio >= 0.9 ? 'OVERDRIVE!' : 'APERTE', 0, domeY + 2);
+
+      ctx.restore();
+    }
+
+    function drawBonusSpark(dt) {
+      if (!activeSpark) return;
+      const s = activeSpark;
+      s.phase += dt * 8;
+      const pulseR = s.radius + Math.sin(s.phase) * 4;
+
+      ctx.save();
+      ctx.translate(s.x, s.y);
+
+      // Outer glow
+      const grad = ctx.createRadialGradient(0, 0, 2, 0, 0, pulseR * 1.8);
+      grad.addColorStop(0, 'rgba(0, 245, 212, 0.95)');
+      grad.addColorStop(0.5, 'rgba(255, 183, 3, 0.5)');
+      grad.addColorStop(1, 'rgba(0, 245, 212, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR * 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core orb
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Countdown ring
+      ctx.strokeStyle = '#ffb703';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR * 0.85, -Math.PI / 2, -Math.PI / 2 + (s.life / s.maxLife) * Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // Main 60FPS Game Loop
+    let lastFrameTime = performance.now();
+    let hudSyncAcc = 0;
+
+    function gameLoop(now) {
+      const dt = Math.min(0.1, (now - lastFrameTime) / 1000);
+      lastFrameTime = now;
+
+      // 1. Passive PPS generation
+      const pps = getRawPPS();
+      if (pps > 0) {
+        addPulses(pps * dt);
+      }
+
+      // 2. Heat decay
+      const decayRate = hasT1('t1_heat') ? 13 : 22;
+      heat = Math.max(0, heat - decayRate * dt);
+
+      // 3. Frenzy buff countdown
+      if (frenzyTimer > 0) {
+        frenzyTimer = Math.max(0, frenzyTimer - dt);
+      }
+
+      // 4. Skill Tree 1 Burst Auto-Clicker (3x/sec)
+      if (hasT1('t1_burst')) {
+        autoBurstAcc += dt;
+        if (autoBurstAcc >= 1 / 3) {
+          autoBurstAcc -= 1 / 3;
+          performButtonClick(null, null, false);
+        }
+      }
+
+      // 5. Skill Tree 2 Continuous Autonomous Protocol (8x/sec)
+      if (hasT2('t2_auto') && state.autoClickEnabled) {
+        autoProtoAcc += dt;
+        if (autoProtoAcc >= 1 / 8) {
+          autoProtoAcc -= 1 / 8;
+          performButtonClick(null, null, false);
+        }
+      }
+
+      // 6. Sporadic Bonus Spark Lifecycle
+      if (!activeSpark) {
+        nextSparkTimer -= dt;
+        if (nextSparkTimer <= 0) {
+          spawnBonusSpark();
+          const baseInterval = hasT2('t2_spark') ? 14 : 28;
+          nextSparkTimer = baseInterval + Math.random() * 12;
+        }
+      } else {
+        activeSpark.life -= dt;
+        activeSpark.x += activeSpark.vx * dt;
+        activeSpark.y += activeSpark.vy * dt;
+        const pad = 35;
+        if (activeSpark.x < pad || activeSpark.x > canvasWidth - pad) activeSpark.vx *= -1;
+        if (activeSpark.y < pad + 40 || activeSpark.y > canvasHeight - pad - 50) activeSpark.vy *= -1;
+        if (activeSpark.life <= 0) activeSpark = null;
+      }
+
+      // 7. Spring physics for Button Squash & Stretch
+      btnScaleX += (1 - btnScaleX) * Math.min(1, dt * 18);
+      btnScaleY += (1 - btnScaleY) * Math.min(1, dt * 18);
+      btnPressDepth += (0 - btnPressDepth) * Math.min(1, dt * 20);
+      shakeIntensity = Math.max(0, shakeIntensity - dt * 35);
+      pulseRingPhase += dt * (0.4 + (heat / 100) * 2.5);
+
+      // 8. Render Canvas if Tab 1 is visible
+      if (document.getElementById('view-button').classList.contains('active')) {
+        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+        ctx.save();
+        if (shakeIntensity > 0.1) {
+          const sx = (Math.random() - 0.5) * shakeIntensity;
+          const sy = (Math.random() - 0.5) * shakeIntensity;
+          ctx.translate(sx, sy);
+        }
+
+        // Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 10);
+          sw.alpha -= dt * 2.2;
+          if (sw.alpha <= 0) {
+            shockwaves.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = sw.lineWidth;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Big Red Button
+        drawBigRedButton();
+
+        // Bonus Spark
+        drawBonusSpark(dt);
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 420 * dt; // Gravity
+          p.alpha -= p.decay * dt;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating Numbers
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y += ft.vy * dt;
+          ft.alpha -= dt * 1.15;
+          if (ft.alpha <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, Math.max(0, ft.alpha));
+          ctx.font = `900 ${Math.floor(16 * ft.scale)}px "Consolas", monospace`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#090a0d';
+          ctx.fillText(ft.text, ft.x + 1.5, ft.y + 1.5);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      } else {
+        // Clear offscreen arrays cleanly
+        particles.length = 0;
+        shockwaves.length = 0;
+        floatingTexts.length = 0;
+      }
+
+      // 9. Throttled DOM HUD Sync (~12 times/sec for silky performance)
+      hudSyncAcc += dt;
+      if (hudSyncAcc >= 0.08) {
+        hudSyncAcc = 0;
+        updateHUD();
+      }
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 8. CANVAS INPUT HANDLER (Touch & Mouse)
+    // =========================================================================
+    function handleCanvasPointer(e) {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      // Priority 1: Check if user tapped the Bonus Spark
+      if (activeSpark) {
+        const distSpark = Math.hypot(x - activeSpark.x, y - activeSpark.y);
+        if (distSpark <= activeSpark.radius + 22) {
+          collectBonusSpark();
+          return;
+        }
+      }
+
+      // Priority 2: Check Big Red Button hit circle (generous mobile hitbox)
+      const distBtn = Math.hypot(x - canvasCenter.x, y - canvasCenter.y);
+      if (distBtn <= buttonRadius + 24) {
+        performButtonClick(x, y, true);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', handleCanvasPointer);
+
+    // =========================================================================
+    // 9. UI RENDERING (HUD, Upgrades List, Visual 2D Skill Trees)
+    // =========================================================================
+    function updateHUD() {
+      const pps = getRawPPS();
+      const clickVal = getClickPower();
+      const odMult = getOverdriveMultiplier();
+
+      document.getElementById('hdr-pulses').textContent = fmt(state.pulses);
+      document.getElementById('hdr-pps').textContent = fmt(pps) + '/s';
+      document.getElementById('hdr-cores').textContent = fmt(state.cores);
+
+      document.getElementById('hud-click-power').textContent = '+' + fmt(clickVal);
+      document.getElementById('hud-core-bonus').textContent = `+${Math.round(state.cores * 15)}%`;
+
+      // Overdrive Gauge
+      document.getElementById('od-fill').style.width = `${heat}%`;
+      document.getElementById('od-mult-badge').textContent = `${odMult.toFixed(1)}x`;
+      const odText = document.getElementById('od-status-text');
+      if (heat >= 90) {
+        odText.textContent = '🔥 OVERDRIVE MÁXIMO!';
+        odText.style.color = '#00f5d4';
+      } else if (heat >= 45) {
+        odText.textContent = '⚡ AQUECENDO NÚCLEO';
+        odText.style.color = '#ff7b00';
+      } else {
+        odText.textContent = 'SISTEMA ESTÁVEL';
+        odText.style.color = '#ffb703';
+      }
+
+      // Active Buffs Chips
+      const buffsEl = document.getElementById('active-buffs');
+      buffsEl.innerHTML = '';
+      if (frenzyTimer > 0) {
+        const chip = document.createElement('div');
+        chip.className = 'buff-chip';
+        chip.textContent = `🔥 FRENESI 3x (${frenzyTimer.toFixed(1)}s)`;
+        buffsEl.appendChild(chip);
+      }
+
+      // Auto-click toggle visibility (unlocked via Tree 2)
+      const autoBtn = document.getElementById('btn-auto-toggle');
+      if (hasT2('t2_auto')) {
+        autoBtn.style.display = 'inline-block';
+        autoBtn.textContent = state.autoClickEnabled ? '🤖 AUTO-CLIQUE: ON (8/s)' : '🤖 AUTO-CLIQUE: OFF';
+        autoBtn.classList.toggle('on', state.autoClickEnabled);
+      } else {
+        autoBtn.style.display = 'none';
+      }
+
+      // Prestige Progress Bar
+      const pct = Math.min(100, (state.runPulsesEarned / PRESTIGE_THRESHOLD) * 100);
+      const pendingCores = calculatePendingCores();
+      document.getElementById('prestige-progress-fill').style.width = `${pct}%`;
+      document.getElementById('prestige-mini-status').textContent =
+        pendingCores > 0 ? `PRONTO (+${pendingCores} ⚛️)` : `${Math.floor(pct)}%`;
+
+      // Update Rebirth Panel
+      const rebirthBtn = document.getElementById('btn-rebirth');
+      const rebirthText = document.getElementById('rebirth-preview-text');
+      if (pendingCores > 0) {
+        rebirthBtn.classList.add('unlocked');
+        rebirthBtn.textContent = `RENASCER (+${pendingCores} ⚛️)`;
+        rebirthText.innerHTML = `Você ganhará <b>+${pendingCores} Núcleo(s) Atômico(s)</b> (+${pendingCores * 15}% bônus permanente).`;
+      } else {
+        rebirthBtn.classList.remove('unlocked');
+        rebirthBtn.textContent = 'BLOQUEADO';
+        rebirthText.textContent = `Faltam ${fmt(Math.max(0, PRESTIGE_THRESHOLD - state.runPulsesEarned))}⚡ nesta run.`;
+      }
+
+      // Refresh affordability states on active tab & nav badges
+      refreshAffordability();
+    }
+
+    function refreshAffordability() {
+      let canBuyAnyUpgrade = false;
+      for (const u of UPGRADES_DEF) {
+        const { cost } = getUpgradeBulkInfo(u);
+        if (state.pulses >= cost) {
+          canBuyAnyUpgrade = true;
+          break;
+        }
+      }
+      document.getElementById('badge-upgrades').classList.toggle('show', canBuyAnyUpgrade);
+
+      // Update upgrade buttons live if on Upgrades tab
+      if (document.getElementById('view-upgrades').classList.contains('active')) {
+        UPGRADES_DEF.forEach(u => {
+          const card = document.getElementById(`card-${u.id}`);
+          const btn = document.getElementById(`buy-${u.id}`);
+          if (!card || !btn) return;
+          const { qty, cost } = getUpgradeBulkInfo(u);
+          const ok = state.pulses >= cost;
+          card.classList.toggle('affordable', ok);
+          btn.classList.toggle('can-buy', ok);
+          btn.querySelector('.upg-buy-qty').textContent = `COMPRAR x${qty}`;
+          btn.querySelector('.upg-buy-cost').textContent = `${fmt(cost)} ⚡`;
+        });
+      }
+
+      // Tree 1 badge & live inspector
+      const canBuyT1 = TREE1_DEF.some(n => !state.tree1[n.id] && isNodeUnlocked(n, state.tree1) && state.pulses >= n.cost);
+      document.getElementById('badge-tree1').classList.toggle('show', canBuyT1);
+      if (document.getElementById('view-tree1').classList.contains('active')) {
+        updateTree1Inspector();
+        TREE1_DEF.forEach(n => {
+          const el = document.getElementById(`node-${n.id}`);
+          if (!el) return;
+          const affordable = !state.tree1[n.id] && isNodeUnlocked(n, state.tree1) && state.pulses >= n.cost;
+          el.classList.toggle('affordable', affordable);
+        });
+      }
+
+      // Tree 2 / Rebirth badge & live inspector
+      const canBuyT2 = TREE2_DEF.some(n => !state.tree2[n.id] && isNodeUnlocked(n, state.tree2) && state.cores >= n.cost);
+      const canRebirth = calculatePendingCores() > 0;
+      document.getElementById('badge-tree2').classList.toggle('show', canBuyT2 || canRebirth);
+      if (document.getElementById('view-tree2').classList.contains('active')) {
+        updateTree2Inspector();
+        TREE2_DEF.forEach(n => {
+          const el = document.getElementById(`node-${n.id}`);
+          if (!el) return;
+          const affordable = !state.tree2[n.id] && isNodeUnlocked(n, state.tree2) && state.cores >= n.cost;
+          el.classList.toggle('affordable', affordable);
+        });
+      }
+    }
+
+    function renderUpgrades() {
+      const list = document.getElementById('upgrades-list');
+      list.innerHTML = '';
+      UPGRADES_DEF.forEach(u => {
+        const lvl = state.upgrades[u.id];
+        const { qty, cost } = getUpgradeBulkInfo(u);
+        const canBuy = state.pulses >= cost;
+        const unitLabel = u.type === 'click' ? `+${fmt(u.baseVal)} por clique` : `+${fmt(u.baseVal)} PPS`;
+        const totalLabel = u.type === 'click'
+          ? `Total: +${fmt(lvl * u.baseVal)} base`
+          : `Gerando: ${fmt(lvl * u.baseVal)} PPS base`;
+
+        const card = document.createElement('div');
+        card.id = `card-${u.id}`;
+        card.className = `upgrade-card ${canBuy ? 'affordable' : ''}`;
+        card.innerHTML = `
+          <div class="upg-icon">${u.icon}</div>
+          <div class="upg-info">
+            <div class="upg-name-row">
+              <span class="upg-name">${u.name}</span>
+              <span class="upg-lvl">Nv.${lvl}</span>
+            </div>
+            <div class="upg-desc">${unitLabel}</div>
+            <div class="upg-sub">${totalLabel}</div>
+          </div>
+          <button id="buy-${u.id}" class="upg-buy-btn ${canBuy ? 'can-buy' : ''}">
+            <span class="upg-buy-qty">COMPRAR x${qty}</span>
+            <span class="upg-buy-cost">${fmt(cost)} ⚡</span>
+          </button>
+        `;
+        card.querySelector('button').addEventListener('click', () => buyUpgrade(u.id));
+        list.appendChild(card);
+      });
+    }
+
+    // Generic 2D Visual Skill Tree Renderer
+    function renderVisualTree(defList, treeState, viewportId, linesId, isPrestige, selectedId, onSelect) {
+      const viewport = document.getElementById(viewportId);
+      const svg = document.getElementById(linesId);
+
+      // Remove previous node elements
+      viewport.querySelectorAll('.skill-node').forEach(el => el.remove());
+      svg.innerHTML = '';
+
+      // Draw SVG Connector Lines
+      defList.forEach(node => {
+        node.req.forEach(reqId => {
+          const parent = defList.find(p => p.id === reqId);
+          if (!parent) return;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', `${parent.x}%`);
+          line.setAttribute('y1', `${parent.y}%`);
+          line.setAttribute('x2', `${node.x}%`);
+          line.setAttribute('y2', `${node.y}%`);
+
+          const activeLink = !!treeState[parent.id];
+          line.setAttribute('stroke', activeLink ? (isPrestige ? '#ff70a6' : '#00f5d4') : '#2e3440');
+          line.setAttribute('stroke-width', activeLink ? '3.5' : '2.5');
+          if (!activeLink) line.setAttribute('stroke-dasharray', '5,5');
+          svg.appendChild(line);
+        });
+      });
+
+      // Draw Interactive Skill Nodes
+      defList.forEach(node => {
+        const bought = !!treeState[node.id];
+        const unlocked = isNodeUnlocked(node, treeState);
+        const currency = isPrestige ? state.cores : state.pulses;
+        const affordable = !bought && unlocked && currency >= node.cost;
+
+        const el = document.createElement('div');
+        el.id = `node-${node.id}`;
+        el.className = 'skill-node';
+        if (isPrestige) el.classList.add('prestige-node');
+        if (bought) el.classList.add('purchased');
+        else if (affordable) el.classList.add('available', 'affordable');
+        else if (unlocked) el.classList.add('available');
+        else el.classList.add('locked');
+
+        if (node.id === selectedId) el.classList.add('selected');
+
+        el.style.left = `${node.x}%`;
+        el.style.top = `${node.y}%`;
+        el.innerHTML = `
+          <span class="node-icon">${node.icon}</span>
+          <span class="node-tag">${bought ? 'OK' : node.tag}</span>
+        `;
+        el.addEventListener('click', () => onSelect(node.id));
+        viewport.appendChild(el);
+      });
+    }
+
+    function renderTree1() {
+      renderVisualTree(TREE1_DEF, state.tree1, 'tree1-viewport', 'tree1-lines', false, selectedTree1Node, (id) => {
+        selectedTree1Node = id;
+        renderTree1();
+      });
+      updateTree1Inspector();
+    }
+
+    function updateTree1Inspector() {
+      const node = TREE1_DEF.find(n => n.id === selectedTree1Node);
+      if (!node) return;
+      const bought = !!state.tree1[node.id];
+      const unlocked = isNodeUnlocked(node, state.tree1);
+      const canBuy = !bought && unlocked && state.pulses >= node.cost;
+
+      document.getElementById('t1-ins-title').textContent = `${node.icon} ${node.name}`;
+      document.getElementById('t1-ins-desc').textContent = node.desc;
+
+      const btn = document.getElementById('t1-ins-btn');
+      btn.className = 'inspector-btn';
+      if (bought) {
+        btn.textContent = 'COMPRADO';
+        btn.classList.add('done');
+        btn.disabled = true;
+      } else if (!unlocked) {
+        btn.textContent = 'BLOQUEADO';
+        btn.disabled = true;
+      } else {
+        btn.textContent = `${fmt(node.cost)} ⚡`;
+        btn.disabled = !canBuy;
+        if (canBuy) btn.classList.add('ready');
+      }
+    }
+
+    function renderTree2() {
+      renderVisualTree(TREE2_DEF, state.tree2, 'tree2-viewport', 'tree2-lines', true, selectedTree2Node, (id) => {
+        selectedTree2Node = id;
+        renderTree2();
+      });
+      updateTree2Inspector();
+    }
+
+    function updateTree2Inspector() {
+      const node = TREE2_DEF.find(n => n.id === selectedTree2Node);
+      if (!node) return;
+      const bought = !!state.tree2[node.id];
+      const unlocked = isNodeUnlocked(node, state.tree2);
+      const canBuy = !bought && unlocked && state.cores >= node.cost;
+
+      document.getElementById('t2-ins-title').textContent = `${node.icon} ${node.name}`;
+      document.getElementById('t2-ins-desc').textContent = node.desc;
+
+      const btn = document.getElementById('t2-ins-btn');
+      btn.className = 'inspector-btn';
+      if (bought) {
+        btn.textContent = 'ATIVO';
+        btn.classList.add('done');
+        btn.disabled = true;
+      } else if (!unlocked) {
+        btn.textContent = 'BLOQUEADO';
+        btn.disabled = true;
+      } else {
+        btn.textContent = `${node.cost} ⚛️`;
+        btn.disabled = !canBuy;
+        if (canBuy) btn.classList.add('ready', 'purple');
+      }
+    }
+
+    // =========================================================================
+    // 10. SAVE / LOAD & OFFLINE PROGRESS
+    // =========================================================================
+    function saveGame(silent = true) {
+      try {
+        state.lastSaved = Date.now();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+        if (!silent) showToast('💾 Progresso salvo!');
+      } catch (e) {
+        console.warn('Save failed:', e);
+      }
+    }
+
+    function loadGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = Object.assign(createDefaultState(), parsed);
+        state.upgrades = Object.assign(createDefaultState().upgrades, parsed.upgrades || {});
+        sfx.muted = !!state.soundMuted;
+        updateSoundButton();
+
+        // Calculate Offline Earnings
+        const elapsedSec = Math.floor((Date.now() - (state.lastSaved || Date.now())) / 1000);
+        if (elapsedSec > 10) {
+          const cappedSec = Math.min(elapsedSec, 8 * 3600);
+          const efficiency = hasT2('t2_off') ? 1.0 : 0.25;
+          const offlineGain = getRawPPS() * cappedSec * efficiency;
+          if (offlineGain >= 1) {
+            addPulses(offlineGain);
+            const mins = Math.floor(cappedSec / 60);
+            const timeLabel = mins > 0 ? `${mins} min` : `${cappedSec}s`;
+            document.getElementById('offline-time-text').textContent =
+              `Você ficou fora por ${timeLabel} (${Math.round(efficiency * 100)}% eficiência).`;
+            document.getElementById('offline-gain-val').textContent = `+${fmt(offlineGain)} ⚡`;
+            document.getElementById('offline-modal').classList.add('show');
+          }
+        }
+      } catch (e) {
+        console.warn('Load failed:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function updateSoundButton() {
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = sfx.muted ? '🔇 MUDO' : '🔊 SOM';
+    }
+
+    // =========================================================================
+    // 11. EVENT WIRING & INITIALIZATION
+    // =========================================================================
+    // Bottom Tab Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+        document.getElementById(targetId).classList.add('active');
+
+        if (targetId === 'view-button') resizeCanvas();
+        if (targetId === 'view-upgrades') renderUpgrades();
+        if (targetId === 'view-tree1') renderTree1();
+        if (targetId === 'view-tree2') renderTree2();
+        updateHUD();
+      });
+    });
+
+    // Buy Mode Selector (x1 / x10 / MAX)
+    document.querySelectorAll('.buy-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.buy-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const m = btn.dataset.mode;
+        buyMode = m === 'max' ? 'max' : parseInt(m, 10);
+        renderUpgrades();
+      });
+    });
+
+    // Skill Tree Inspector Buy Buttons
+    document.getElementById('t1-ins-btn').addEventListener('click', () => buyTree1Node(selectedTree1Node));
+    document.getElementById('t2-ins-btn').addEventListener('click', () => buyTree2Node(selectedTree2Node));
+
+    // Auto-Click Toggle Button (Tree 2 perk)
+    document.getElementById('btn-auto-toggle').addEventListener('click', () => {
+      state.autoClickEnabled = !state.autoClickEnabled;
+      updateHUD();
+    });
+
+    // Sound Toggle
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sfx.muted = !sfx.muted;
+      state.soundMuted = sfx.muted;
+      if (!sfx.muted) sfx.playClick(0.3, false);
+      updateSoundButton();
+      saveGame(true);
+    });
+
+    // 2-Step Safe Reset Button
+    let resetConfirmTimer = null;
+    const resetBtn = document.getElementById('btn-reset');
+    resetBtn.addEventListener('click', () => {
+      if (!resetBtn.classList.contains('confirm')) {
+        resetBtn.classList.add('confirm');
+        resetBtn.textContent = 'CONFIRMAR?';
+        resetConfirmTimer = setTimeout(() => {
+          resetBtn.classList.remove('confirm');
+          resetBtn.textContent = 'RESET';
+        }, 3000);
+      } else {
+        clearTimeout(resetConfirmTimer);
+        resetBtn.classList.remove('confirm');
+        resetBtn.textContent = 'RESET';
+        localStorage.removeItem(SAVE_KEY);
+        state = createDefaultState();
+        heat = 0;
+        frenzyTimer = 0;
+        activeSpark = null;
+        renderUpgrades();
+        renderTree1();
+        renderTree2();
+        updateHUD();
+        showToast('Jogo completamente resetado!');
+      }
+    });
+
+    // Rebirth Flow
+    document.getElementById('btn-rebirth').addEventListener('click', () => {
+      const gain = calculatePendingCores();
+      if (gain <= 0) {
+        showToast('Acumule 50.0K⚡ na run para renascer!');
+        return;
+      }
+      document.getElementById('rebirth-modal-gain').textContent = `+${gain} ⚛️ Núcleo(s) Atômico(s)`;
+      document.getElementById('rebirth-modal').classList.add('show');
+    });
+
+    document.getElementById('btn-cancel-rebirth').addEventListener('click', () => {
+      document.getElementById('rebirth-modal').classList.remove('show');
+    });
+    document.getElementById('btn-confirm-rebirth').addEventListener('click', executeRebirth);
+    document.getElementById('btn-claim-offline').addEventListener('click', () => {
+      document.getElementById('offline-modal').classList.remove('show');
+    });
+
+    // Lifecycle & Auto-Save
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('beforeunload', () => saveGame(true));
+    setInterval(() => saveGame(true), 5000);
+
+    window.onload = function () {
+      loadGame();
+      resizeCanvas();
+      renderUpgrades();
+      renderTree1();
+      renderTree2();
+      updateHUD();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
+```
